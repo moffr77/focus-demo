@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0e">
+<title>برنامج العمل والتركيز</title>
+<meta name="description" content="مؤقت تركيز، مهام وسجل يومي، أذكار، تقرير أسبوعي ومزرعة بكسل — تطبيق ويب بـ HTML/CSS/JS صافي وبدون سيرفر.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8c37a' stroke-width='2.5'/%3E%3Cpath d='M16 10v6l4 2' stroke='%23e8c37a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.2 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </span>
+    <div class="brand-text">
+      <h1>برنامج العمل والتركيز</h1>
+      <p class="date" id="todayLabel">—</p>
+    </div>
+  </div>
+  <button class="icon-btn" id="btnSettings" type="button" aria-label="الإعدادات">⚙</button>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ شاشة التركيز ══════════ -->
+  <section class="screen is-active" id="screen-focus">
+    <div class="card timer-card">
+      <label class="field">
+        <span class="field-label">عنوان الجلسة (اختياري)</span>
+        <input id="sessionTitle" class="input" type="text" maxlength="60" placeholder="برمجة، مراجعة، قراءة…" autocomplete="off">
+      </label>
+
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f2d79b"/>
+              <stop offset="55%" stop-color="#e0b061"/>
+              <stop offset="100%" stop-color="#b9793a"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="110" cy="110" r="96"/>
+          <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="time" id="timeDisplay">25:00</div>
+          <div class="status" id="statusLine">جاهز للتركيز</div>
+        </div>
+      </div>
+
+      <div class="progress slim"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn btn-primary" type="button">بدء</button>
+        <button id="btnPause" class="btn" type="button" disabled>إيقاف مؤقت</button>
+        <button id="btnResume" class="btn" type="button" disabled>استئناف</button>
+        <button id="btnReset" class="btn btn-ghost" type="button">إعادة ضبط</button>
+        <button id="btnFinish" class="btn btn-ghost span2" type="button">إنهاء وتسجيل الجلسة</button>
+      </div>
+
+      <button id="btnAdhkarQuick" class="btn btn-link" type="button">الأذكار والأدعية</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>مدة التركيز</h2>
+        <span class="hint" id="lastDurHint">آخر مدة: 25 د</span>
+      </div>
+      <div class="chips" id="quickDurations">
+        <button class="chip" type="button" data-min="10">10 دقائق</button>
+        <button class="chip" type="button" data-min="25">25 دقيقة</button>
+        <button class="chip" type="button" data-min="50">50 دقيقة</button>
+        <button class="chip" type="button" data-min="60">ساعة</button>
+        <button class="chip" type="button" data-min="120">ساعتان</button>
+        <button class="chip" type="button" data-min="180">3 ساعات</button>
+      </div>
+      <div class="custom-dur">
+        <label class="mini-field">ساعات<input id="inpHours" type="number" min="0" max="23" value="0" inputmode="numeric"></label>
+        <label class="mini-field">دقائق<input id="inpMins" type="number" min="0" max="59" value="25" inputmode="numeric"></label>
+        <button id="btnSetDur" class="btn btn-sm btn-outline" type="button">ضبط</button>
+      </div>
+    </div>
+
+    <div class="card strip">
+      <div class="stat"><b id="statSessions">0</b><span>جلسات اليوم</span></div>
+      <div class="stat"><b id="statMinutes">0</b><span>دقيقة تركيز</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>ساعة إجمالية</span></div>
+    </div>
+  </section>
+
+  <!-- ══════════ شاشة المهام ══════════ -->
+  <section class="screen" id="screen-tasks">
+    <div class="card">
+      <div class="card-head">
+        <h2>مهام اليوم</h2>
+        <span class="hint" id="taskCount">0 / 0</span>
+      </div>
+      <form id="taskForm" class="add-row" autocomplete="off">
+        <input id="taskInput" class="input" type="text" maxlength="90" placeholder="أضف مهمة لليوم…">
+        <button class="btn btn-primary btn-sm" type="submit">إضافة</button>
+      </form>
+      <ul id="taskList" class="list"></ul>
+      <p class="empty" id="taskEmpty">مفيش مهام لسه — أضف أول مهمة النهارده.</p>
+      <p class="hint tiny">القائمة بتتجدد تلقائيًا عند منتصف الليل، ومهام اليوم اللي فات بتتحفظ في السجل.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>سجل اليوم</h2>
+        <span class="hint" id="logTotal"></span>
+      </div>
+      <ul id="sessionLog" class="list log"></ul>
+      <p class="empty" id="logEmpty">لسه مفيش جلسات النهارده — ابدأ أول جلسة تركيز.</p>
+    </div>
+
+    <div class="card">
+      <details id="archiveBox">
+        <summary>سجل الأيام السابقة</summary>
+        <div id="archiveList" class="archive"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ══════════ شاشة المزرعة ══════════ -->
+  <section class="screen" id="screen-farm">
+    <div class="card farm-card">
+      <div class="card-head">
+        <h2>مزرعة البكسل</h2>
+        <span class="hint" id="farmLevel">المستوى 1</span>
+      </div>
+      <div class="farm-wrap">
+        <canvas id="farmCanvas" width="360" height="240" aria-label="مزرعة بكسل تنمو مع ساعات التركيز"></canvas>
+      </div>
+      <div class="strip">
+        <div class="stat"><b id="farmHours">0</b><span>ساعة تركيز</span></div>
+        <div class="stat"><b id="farmHarvest">0</b><span>محصول محصود</span></div>
+        <div class="stat"><b id="farmPlots">0</b><span>مزروع</span></div>
+      </div>
+      <p class="hint tiny center">كل جلسة تركيز بتزرع محصول، والمحصول بيكبر مع الدقايق. دوس على محصول جاهز عشان تحصد.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>محطات المزرعة</h2>
+        <span class="hint" id="farmNextHint"></span>
+      </div>
+      <ul class="milestones" id="farmMilestones"></ul>
+    </div>
+  </section>
+
+  <!-- ══════════ شاشة التقرير ══════════ -->
+  <section class="screen" id="screen-report">
+    <div class="card report-card" id="reportCard">
+      <div class="report-head">
+        <div>
+          <h2>التقرير الأسبوعي</h2>
+          <p class="hint" id="reportRange">—</p>
+        </div>
+        <div class="report-brand">برنامج العمل والتركيز</div>
+      </div>
+      <div class="kpis" id="reportKpis"></div>
+      <div class="chart" id="reportChart"></div>
+      <div class="report-split">
+        <div>
+          <h3>مهام خلّصتها</h3>
+          <ul id="reportTasks" class="list plain"></ul>
+        </div>
+        <div>
+          <h3>آخر الجلسات</h3>
+          <ul id="reportSessions" class="list plain"></ul>
+        </div>
+      </div>
+      <p class="report-foot" id="reportFoot"></p>
+    </div>
+    <button id="btnPrint" class="btn btn-primary btn-block" type="button">طباعة / حفظ PDF</button>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab is-active" type="button" data-screen="focus">
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5l3.2 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </span>
+    <span>تركيز</span>
+  </button>
+  <button class="tab" type="button" data-screen="tasks">
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h10M4 12h10M4 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 15.5l2 2 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>مهام</span>
+  </button>
+  <button class="tab" type="button" data-screen="farm">
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20V11l8-6 8 6v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </span>
+    <span>مزرعة</span>
+  </button>
+  <button class="tab" type="button" data-screen="report">
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 19V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="12" width="3" height="5" rx="1" fill="currentColor"/><rect x="13" y="9" width="3" height="8" rx="1" fill="currentColor"/><rect x="18" y="6" width="0" height="0"/></svg>
+    </span>
+    <span>تقرير</span>
+  </button>
+</nav>
+
+<!-- ══════════ نافذة الأذكار ══════════ -->
+<div class="sheet" id="adhkarSheet" hidden>
+  <div class="sheet-backdrop" data-close="adhkar"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="adhkarTitle">
+    <div class="sheet-head">
+      <div class="sheet-title-wrap">
+        <h2 id="adhkarTitle">أذكار بداية اليوم</h2>
+        <p class="hint" id="adhkarProgressText">0 من 6</p>
+      </div>
+      <div class="sheet-tools">
+        <button id="btnAdhkarEdit" class="chip-btn" type="button">تعديل</button>
+        <button class="icon-btn small" data-close="adhkar" type="button" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+    <div class="progress slim"><div class="progress-bar" id="adhkarBar" style="width:0%"></div></div>
+    <div class="sheet-body" id="adhkarList"></div>
+    <div class="sheet-edit" id="adhkarEditPanel" hidden>
+      <textarea id="newAdhkarText" rows="2" maxlength="400" placeholder="اكتب ذكر أو دعاء جديد…"></textarea>
+      <div class="row">
+        <button id="btnAddAdhkar" class="btn btn-sm btn-primary" type="button">إضافة</button>
+        <button id="btnRestoreAdhkar" class="btn btn-sm btn-ghost" type="button">استعادة الافتراضي</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <p class="gate-hint" id="gateHint" hidden>حدّد كل الأذكار الأول عشان التايمر يبدأ</p>
+      <button id="btnAdhkarDone" class="btn btn-primary btn-block" type="button" disabled>أتممت القراءة — ابدأ التايمر</button>
+      <button id="btnAdhkarSkip" class="btn btn-ghost btn-block" type="button">تخطي</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ نافذة الإعدادات ══════════ -->
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheet-backdrop" data-close="settings"></div>
+  <div class="sheet-panel compact" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">الإعدادات</h2>
+      <button class="icon-btn small" data-close="settings" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="toggle-row">
+        <span>الصوت والتنبيهات</span>
+        <input type="checkbox" id="optSound" class="switch">
+      </label>
+      <label class="toggle-row">
+        <span>أجواء شتوية (ثلج)</span>
+        <input type="checkbox" id="optSnow" class="switch">
+      </label>
+      <div class="settings-actions">
+        <button id="btnExport" class="btn btn-sm btn-outline" type="button">تصدير بياناتي (JSON)</button>
+        <button id="btnWipe" class="btn btn-sm btn-danger" type="button">مسح كل البيانات</button>
+      </div>
+      <p class="hint tiny">كل حاجة بتتخزن في المتصفح (localStorage) — مفيش سيرفر ومفيش حساب.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
